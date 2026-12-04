@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head('Alquiler de Minivans - Solicitud de Cotización')}"></head>
+  <body>
+    <div th:replace="~{layout :: navbar}"></div>
+
+    <section class="py-5 bg-primario text-white" style="min-height: 260px">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <h1 class="fw-bold mb-3">Alquiler de Minivans con Chofer</h1>
+            <p class="lead text-white-50 mb-0">Explora nuestras minivans disponibles y solicita una cotización personalizada. El precio se calcula automáticamente según tu ruta, duración y tipo de servicio.</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="p-4 rounded-4" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18);">
+              <div class="d-flex align-items-center mb-3"><i class="bi bi-calculator-fill fs-3 me-2 text-amarillo"></i><div><div class="fw-bold">Cotización automática</div><div class="small text-white-50">Precio referencial en tiempo real.</div></div></div>
+              <div class="d-flex align-items-center mb-3"><i class="bi bi-geo-alt-fill fs-3 me-2 text-amarillo"></i><div><div class="fw-bold">Cobertura regional</div><div class="small text-white-50">Trujillo, playas, provincia y más.</div></div></div>
+              <div class="d-flex align-items-center"><i class="bi bi-whatsapp fs-3 me-2 text-amarillo"></i><div><div class="fw-bold">Contacto directo</div><div class="small text-white-50">Respuesta por WhatsApp o correo.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5">
+      <div class="container">
+        <div class="row text-center mb-4">
+          <div class="col-12">
+            <h2 class="fw-bold text-primario section-title">Encuentra tu minivan</h2>
+            <p class="text-muted fs-5">Indica la cantidad de pasajeros para ver opciones disponibles.</p>
+          </div>
+        </div>
+
+        <form id="alquilerForm" th:action="@{/alquiler}" method="get" class="mb-4" novalidate>
+          <input type="hidden" name="tipo" value="MINIVAN" />
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold">Tipo de vehículo</label>
+                  <div class="form-control" style="background:#f8f9fa; cursor:default;">
+                    <i class="bi bi-bus-front me-2 text-amarillo"></i>
+                    <span class="fw-bold text-primario">Minivan</span>
+                    <span class="text-muted ms-2">(unidad estándar)</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold">Cantidad de personas</label>
+                  <input id="personas" name="personas" type="number" min="1" max="15" class="form-control" placeholder="Ej: 10" th:value="${param.personas}" />
+                </div>
+                <div class="col-md-3 d-grid">
+                  <button class="btn btn-amarillo btn-lg fw-bold" type="submit"><i class="bi bi-search me-2"></i>Buscar</button>
+                </div>
+              </div>
+              <input type="hidden" name="_csrf" th:value="${_csrf?.token}" />
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h4 class="fw-bold text-primario mb-0">Minivans disponibles</h4>
+          <div class="text-muted small" th:if="${#lists.isEmpty(vehiculos)}">No hay resultados.</div>
+          <div class="text-muted small" th:unless="${#lists.isEmpty(vehiculos)}">Mostrando <span class="fw-bold" th:text="${vehiculos.size() + ' unidades'}"></span></div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4" th:each="v : ${vehiculos}">
+            <div class="card h-100 shadow-sm border-0 card-servicio">
+              <img class="card-img-top" th:src="${v.imagen != null && !#strings.isEmpty(v.imagen) ? v.imagen : '/img/nuevaasesInicio.jpg'}" alt="Imagen minivan" style="height:190px; object-fit:cover;" />
+              <div class="card-body p-4">
+                <div class="d-flex align-items-start justify-content-between">
+                  <h5 class="fw-bold text-primario mb-1" th:text="${v.marca != null ? v.marca + ' ' + v.modelo : 'Minivan'}"></h5>
+                  <span class="badge rounded-pill text-bg-light-blue fw-semibold" th:text="${(v.capacidad != null ? v.capacidad : 'N/D') + ' pax'}"></span>
+                </div>
+                <p class="text-muted mb-3" style="min-height:44px;" th:text="${v.marca != null ? v.marca + ' ' + v.modelo : 'Minivan con conductor profesional.'}"></p>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="text-muted small">Precio base</div>
+                  <div class="fw-bold text-primario" th:text="${'S/ ' + (v.precioPorDia != null ? v.precioPorDia : 0) + ' /día'}"></div>
+                </div>
+                <a th:href="@{/alquiler/vehiculo/{id}(id=${v.id})}" class="btn btn-outline-amarillo w-100 fw-bold"><i class="bi bi-eye me-2"></i>Ver detalles y cotizar</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 text-center py-5" th:if="${#lists.isEmpty(vehiculos)}">
+            <i class="bi bi-car-front fs-1 text-muted"></i>
+            <h4 class="text-muted mt-3">No hay minivans disponibles</h4>
+            <p class="text-muted">Prueba con otra cantidad de personas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div th:replace="~{layout :: footer}"></div>
+    <div th:replace="~{layout :: scripts}"></div>
+  </body>
+</html>

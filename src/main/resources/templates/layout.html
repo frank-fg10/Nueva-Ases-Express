@@ -1,0 +1,777 @@
+<!doctype html>
+<html
+  lang="es"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head th:fragment="head(title)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${title}">Nueva Ases Express</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <style>
+      :root {
+        --color-primario: #0d1b4c;
+        --color-secundario: #f4b400;
+        --color-acento: #e8a000;
+        --color-claro: #f8f9fa;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .navbar-custom {
+        background: linear-gradient(
+          135deg,
+          var(--color-primario) 0%,
+          #1a2d6b 100%
+        );
+        box-shadow: 0 2px 15px rgba(13, 27, 76, 0.3);
+        padding: 0.8rem 0;
+      }
+      .navbar-custom .navbar-brand {
+        color: white !important;
+        font-weight: 800;
+        font-size: 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .navbar-custom .navbar-brand img {
+        height: 45px;
+        width: auto;
+        border-radius: 8px;
+        background: white;
+        padding: 4px;
+        object-fit: contain;
+      }
+      .navbar-custom .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 500;
+        padding: 0.5rem 1rem !important;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        margin: 0 0.15rem;
+      }
+      .navbar-custom .nav-link:hover,
+      .navbar-custom .nav-link.active {
+        color: var(--color-secundario) !important;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .btn-amarillo {
+        background: linear-gradient(
+          135deg,
+          var(--color-secundario) 0%,
+          var(--color-acento) 100%
+        );
+        border: none;
+        color: #1a1a1a;
+        font-weight: 700;
+        padding: 0.6rem 1.8rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(244, 180, 0, 0.3);
+      }
+      .btn-amarillo:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(244, 180, 0, 0.4);
+        color: #000;
+      }
+      .btn-outline-amarillo {
+        border: 2px solid var(--color-secundario);
+        color: var(--color-secundario);
+        background: transparent;
+        font-weight: 600;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+      }
+      .btn-outline-amarillo:hover {
+        background: var(--color-secundario);
+        color: #1a1a1a;
+      }
+      .bg-primario {
+        background: linear-gradient(
+          135deg,
+          var(--color-primario) 0%,
+          #1a2d6b 100%
+        ) !important;
+      }
+      .text-amarillo {
+        color: var(--color-secundario) !important;
+      }
+      .text-primario {
+        color: var(--color-primario) !important;
+      }
+      .dashboard-page {
+        min-height: calc(100vh - 130px);
+      }
+
+      /* Evita que páginas con contenido propio se descuadren por min-height global */
+      body {
+        margin: 0;
+      }
+
+      .dashboard-sidebar {
+        background: white;
+        border-radius: 24px;
+        padding: 1.8rem;
+        box-shadow: 0 18px 40px rgba(13, 27, 76, 0.08);
+      }
+      .dashboard-sidebar .sidebar-title {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--color-primario);
+      }
+      .dashboard-sidebar .sidebar-link {
+        display: block;
+        color: #0d1b4c;
+        padding: 0.95rem 1.1rem;
+        border-radius: 16px;
+        background: rgba(13, 27, 76, 0.04);
+        margin-bottom: 0.75rem;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .dashboard-sidebar .sidebar-link:hover {
+        background: rgba(13, 27, 76, 0.08);
+        transform: translateX(2px);
+        text-decoration: none;
+      }
+      .dashboard-sidebar .sidebar-link.active {
+        background: var(--color-primario);
+        color: white;
+      }
+      .dashboard-main {
+        min-height: 100%;
+      }
+      /* Footer */
+      .footer-main {
+        background: linear-gradient(
+          135deg,
+          var(--color-primario) 0%,
+          #0a1435 100%
+        );
+        color: white;
+        padding: 3rem 0 1.5rem;
+        margin-top: auto;
+      }
+      .footer-main h5 {
+        color: var(--color-secundario);
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        font-size: 1.1rem;
+      }
+      .footer-main a {
+        color: rgba(255, 255, 255, 0.75);
+        text-decoration: none;
+        transition: color 0.3s ease;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+      .footer-main a:hover {
+        color: var(--color-secundario);
+      }
+      .footer-main .social-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        margin-right: 0.5rem;
+        transition: all 0.3s ease;
+      }
+      .footer-main .social-icon:hover {
+        background: var(--color-secundario);
+        color: var(--color-primario);
+        transform: translateY(-3px);
+      }
+      .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+        margin-top: 2rem;
+      }
+      /* Hero */
+      .hero {
+        position: relative;
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 6rem 0;
+      }
+      .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(13, 27, 76, 0.62) 0%,
+          rgba(13, 27, 76, 0.42) 100%
+        );
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+      }
+      .hero-logo {
+        max-height: 120px;
+        background: white;
+        padding: 10px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        margin-bottom: 1.5rem;
+      }
+      /* Cards */
+      .card-servicio {
+        border: none;
+        border-radius: 16px;
+        transition: all 0.4s ease;
+        background: white;
+        overflow: hidden;
+      }
+      .card-servicio:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(13, 27, 76, 0.15) !important;
+      }
+      .dashboard-banner {
+        border-radius: 30px;
+        background: linear-gradient(
+          135deg,
+          rgba(13, 27, 76, 0.95),
+          rgba(244, 180, 0, 0.95)
+        );
+        color: white;
+        padding: 3rem 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .dashboard-banner::after {
+        content: "";
+        position: absolute;
+        right: -50px;
+        top: -40px;
+        width: 260px;
+        height: 260px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+      }
+      .dashboard-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        background: rgba(255, 255, 255, 0.18);
+        color: white;
+        margin-bottom: 1rem;
+      }
+      .operation-summary {
+        border-radius: 20px;
+        padding: 1.8rem;
+        box-shadow: 0 18px 40px rgba(13, 27, 76, 0.08);
+        transition: transform 0.2s ease;
+      }
+      .operation-summary:hover {
+        transform: translateY(-4px);
+      }
+      .operation-list {
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(13, 27, 76, 0.08);
+      }
+      .operation-list table {
+        margin-bottom: 0;
+      }
+      .operation-list th,
+      .operation-list td {
+        vertical-align: middle;
+      }
+      .badge-light-blue {
+        background: rgba(13, 27, 76, 0.1);
+        color: #0d1b4c;
+      }
+      .icono-servicio {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: linear-gradient(
+          135deg,
+          var(--color-primario) 0%,
+          #1a2d6b 100%
+        );
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+      }
+      .card-servicio:hover .icono-servicio {
+        background: linear-gradient(
+          135deg,
+          var(--color-secundario) 0%,
+          var(--color-acento) 100%
+        );
+        color: var(--color-primario);
+      }
+      /* Stats */
+      .stat-number {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: var(--color-secundario);
+        line-height: 1;
+      }
+      /* Testimonials */
+      .testimonial-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        border-left: 4px solid var(--color-secundario);
+      }
+      .testimonial-card .quote-icon {
+        color: var(--color-secundario);
+        font-size: 2rem;
+        opacity: 0.5;
+      }
+      /* Animations */
+      .fade-in-up {
+        animation: fadeInUp 0.8s ease forwards;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .card-vehiculo img {
+        height: 200px;
+        object-fit: cover;
+      }
+      .timeline {
+        position: relative;
+        padding-left: 30px;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+      }
+      .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+      }
+      .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -24px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--color-primario);
+      }
+      .timeline-item.active::before {
+        background: var(--color-secundario);
+      }
+      .section-title {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 3rem;
+      }
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        background: var(--color-secundario);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-custom" th:fragment="navbar">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <img
+            th:src="@{/img/logonuevaases.png}"
+            alt="Nueva Ases Express"
+            onerror="this.style.display = 'none'"
+          />
+          <span class="text-amarillo">Nueva Ases</span> Express
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon" style="filter: invert(1)"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <!-- ==================== ADMINISTRADOR ==================== -->
+            <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+              <a class="nav-link" href="/dashboard"
+                ><i class="bi bi-speedometer2 me-1"></i>Dashboard</a
+              >
+            </li>
+
+            <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
+              <a class="nav-link dropdown-toggle d-flex align-items-center" href="#"
+                 role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-gear me-1"></i>Operaciones
+                <span th:if="${adminNavData != null && adminNavData.totalAlertas() > 0}"
+                      class="badge ms-1"
+                      style="background: #dc3545; color: #fff; font-size: 0.6rem; padding: 0.2em 0.5em;"
+                      th:text="${adminNavData.totalAlertas()}"></span>
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item d-flex align-items-center justify-content-between" href="/viajes">
+                    <span><i class="bi bi-signpost-2 me-2"></i>Viajes</span>
+                    <span th:if="${adminNavData != null && adminNavData.viajesEnCurso > 0}"
+                          class="badge" style="background: #f5a623; color: #fff; font-size: 0.6rem;"
+                          th:text="${adminNavData.viajesEnCurso} + ' en curso'"></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/pasajes">
+                    <i class="bi bi-ticket-perforated me-2"></i>Pasajes
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item d-flex align-items-center justify-content-between" href="/dashboard#conductores">
+                    <span><i class="bi bi-person-badge me-2"></i>Conductores</span>
+                    <span th:if="${adminNavData != null && adminNavData.conductoresPendientes > 0}"
+                          class="badge" style="background: #dc3545; color: #fff; font-size: 0.6rem;"
+                          th:text="${adminNavData.conductoresPendientes}"></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/vehiculos">
+                    <i class="bi bi-truck me-2"></i>Vehículos
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
+              <a class="nav-link dropdown-toggle" href="#"
+                 role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-sliders me-1"></i>Control
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="/encomiendas/listar">
+                    <i class="bi bi-box-seam me-2"></i>Encomiendas
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item d-flex align-items-center justify-content-between"
+                     href="/admin/solicitudes-alquiler">
+                    <span><i class="bi bi-bus-front me-2"></i>Solicitudes Alquiler</span>
+                    <span th:if="${adminNavData != null && adminNavData.solicitudesPendientes > 0}"
+                          class="badge" style="background: #dc3545; color: #fff; font-size: 0.6rem;"
+                          th:text="${adminNavData.solicitudesPendientes}"></span>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/admin/usuarios">
+                    <i class="bi bi-people me-2"></i>Usuarios
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/admin/reportes">
+                    <i class="bi bi-file-earmark-bar-graph me-2"></i>Reportes
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item d-flex align-items-center justify-content-between"
+                     href="/admin/contacto-mensajes">
+                    <span><i class="bi bi-chat-dots me-2"></i>Mensajes</span>
+                    <span th:if="${adminNavData != null && adminNavData.mensajesNoLeidos > 0}"
+                          class="badge" style="background: #dc3545; color: #fff; font-size: 0.6rem;"
+                          th:text="${adminNavData.mensajesNoLeidos}"></span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+              <a class="nav-link" href="/ayuda"><i class="bi bi-question-circle me-1"></i>Ayuda</a>
+            </li>
+
+            <!-- ==================== CLIENTE ==================== -->
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+              <a class="nav-link" href="/dashboard"
+                ><i class="bi bi-speedometer2 me-1"></i>Dashboard</a
+              >
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+              <a class="nav-link" href="/">Inicio</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+              <a class="nav-link" href="/nosotros">Nosotros</a>
+            </li>
+
+            <!-- Pasajes dropdown (CLIENTE) -->
+            <li class="nav-item dropdown" sec:authorize="hasRole('CLIENTE')">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                Pasajes
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="/pasajes/cliente"
+                    >Comprar pasajes</a
+                  >
+                </li>
+                <li><a class="dropdown-item" href="/pasajes/cliente?tab=mis-viajes">Mis viajes</a>
+                </li>
+                <li><a class="dropdown-item" href="/pasajes/cliente?tab=estado-viaje">Estado de viaje</a>
+                </li>
+              </ul>
+            </li>
+
+            <!-- Encomiendas dropdown (CLIENTE) -->
+            <li class="nav-item dropdown" sec:authorize="hasRole('CLIENTE')">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                Encomiendas
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="/encomiendas"
+                    >Registrar envío</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/encomiendas?tab=calcular"
+                    >Cotizar envío</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/encomiendas?tab=mis-registros"
+                    >Mis envíos</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/encomiendas?tab=rastrear"
+                    >Rastrear encomienda</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+              <a class="nav-link" href="/contacto">Contacto</a>
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+              <a class="nav-link" href="/ayuda"><i class="bi bi-question-circle me-1"></i>Ayuda</a>
+            </li>
+
+            <!-- ==================== CONDUCTOR ==================== -->
+            <li class="nav-item" sec:authorize="hasRole('CONDUCTOR')">
+              <a class="nav-link" href="/dashboard"
+                ><i class="bi bi-speedometer2 me-1"></i>Dashboard</a
+              >
+            </li>
+            <li class="nav-item" sec:authorize="hasRole('CONDUCTOR')">
+              <a class="nav-link" href="/perfil"
+                ><i class="bi bi-person me-1"></i>Mi perfil</a
+              >
+            </li>
+
+            <!-- ==================== PERFIL (todos los roles autenticados) ==================== -->
+            <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+              <a
+                class="nav-link dropdown-toggle d-flex align-items-center gap-1"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-person-circle fs-5"></i>
+                <span class="d-none d-lg-inline small" th:if="${adminNavData != null && adminNavData.esAdmin}"
+                      th:text="${adminNavData.nombreCompleto}"></span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" style="min-width: 220px;">
+                <li th:if="${adminNavData != null && adminNavData.esAdmin}">
+                  <div class="px-3 py-2 text-muted small border-bottom">
+                    <div class="fw-semibold text-dark" th:text="${adminNavData.nombreCompleto}"></div>
+                    <div th:text="${adminNavData.email}"></div>
+                  </div>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/perfil"
+                    ><i class="bi bi-person me-2"></i>Mi perfil</a
+                  >
+                </li>
+                <li sec:authorize="hasRole('ADMINISTRADOR')">
+                  <a class="dropdown-item" href="/dashboard"
+                    ><i class="bi bi-speedometer2 me-2"></i>Dashboard</a
+                  >
+                </li>
+                <li sec:authorize="hasRole('CLIENTE')"><a class="dropdown-item" href="/pasajes/cliente?tab=mis-viajes"><i class="bi bi-ticket me-2"></i>Mis reservas</a>
+                </li>
+                <li sec:authorize="hasRole('CLIENTE')">
+                  <a class="dropdown-item" href="/encomiendas?tab=mis-registros"
+                    ><i class="bi bi-box me-2"></i>Mis encomiendas</a
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <form
+                    th:attr="action=@{/logout}"
+                    method="post"
+                    class="d-inline"
+                  >
+                    <input
+                      type="hidden"
+                      th:name="${_csrf.parameterName}"
+                      th:value="${_csrf.token}"
+                    />
+                    <button
+                      type="submit"
+                      class="dropdown-item"
+                      style="background: transparent; border: 0"
+                    >
+                      <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+
+            <!-- ==================== NO AUTENTICADO ==================== -->
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+              <a class="nav-link" href="/registro">Registrarse</a>
+            </li>
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+              <a class="nav-link" href="/postular-conductor">
+                <i class="bi bi-truck-front me-1"></i>Ser Conductor
+              </a>
+            </li>
+            <li class="nav-item" sec:authorize="!isAuthenticated()">
+              <a class="nav-link" href="/login">Iniciar Sesión</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <footer th:fragment="footer" class="footer-main">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <h5><i class="bi bi-bus-front-fill me-2"></i>Nueva Ases Express</h5>
+            <p class="text-white-50 mb-3">
+              Tu empresa de transportes de confianza en Perú. Conectando
+              Trujillo con Chepén y más destinos con seguridad y puntualidad
+              desde 2015.
+            </p>
+            <div>
+              <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+              <a href="#" class="social-icon"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              <a href="#" class="social-icon"><i class="bi bi-whatsapp"></i></a>
+              <a href="#" class="social-icon"><i class="bi bi-tiktok"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6">
+            <h5>Enlaces</h5>
+            <a href="/">Inicio</a>
+            <a href="/nosotros">Nosotros</a>
+            <a href="/vehiculos">Vehículos</a>
+
+            <a href="/pasajes/cliente">Pasajes</a>
+            <a href="/rastrear">Rastrear Encomienda</a>
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <h5>Servicios</h5>
+            <a href="/alquiler"
+              ><i class="bi bi-bus-front me-2"></i>Alquiler de Vehículos</a
+            >
+
+            <a href="/pasajes/cliente"
+              ><i class="bi bi-ticket-perforated me-2"></i>Venta de Pasajes</a
+            >
+            <a href="/encomiendas"
+              ><i class="bi bi-box-seam me-2"></i>Paquetería y Encomiendas</a
+            >
+          </div>
+          <div class="col-lg-3 col-md-6">
+            <h5>Contacto</h5>
+            <p class="text-white-50 mb-2">
+              <i class="bi bi-telephone-fill me-2 text-amarillo"></i>+51 999 888
+              777
+            </p>
+            <p class="text-white-50 mb-2">
+              <i class="bi bi-envelope-fill me-2 text-amarillo"></i
+              >contacto@nuevaasesexpress.pe
+            </p>
+            <p class="text-white-50 mb-0">
+              <i class="bi bi-geo-alt-fill me-2 text-amarillo"></i>Trujillo, La
+              Libertad, Perú
+            </p>
+          </div>
+        </div>
+        <div class="footer-bottom text-center">
+          <p class="mb-0 text-white-50">
+            &copy; 2024 Nueva Ases Express. Todos los derechos reservados. |
+            Diseñado con <i class="bi bi-heart-fill text-danger"></i> en Perú
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <div th:fragment="scripts">
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+  </body>
+</html>
